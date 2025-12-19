@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAHAD DATABASE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Poppins',sans-serif;
+  min-height:100vh;
+  color:#fff;
+}
+
+/* SAME BACKGROUND */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:url('https://i.ibb.co/8g33s0q5/47621.jpg') center/cover no-repeat;
+  filter:brightness(.7);
+  z-index:-2;
+}
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,rgba(26,35,126,.2),rgba(57,73,171,.2));
+  z-index:-1;
+}
+
+.container{max-width:900px;margin:auto;padding:20px}
+
+.header{text-align:center;margin-bottom:30px}
+.logo{font-size:2.5rem;font-weight:800;letter-spacing:2px}
+.tagline{opacity:.9}
+.dev{
+  margin-top:10px;
+  display:inline-block;
+  padding:8px 22px;
+  border-radius:50px;
+  background:linear-gradient(90deg,#1a237e,#3949ab);
+  font-size:.8rem;
+}
+
+/* GLASS */
+.glass,.card,.msg{
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:14px;
+}
+
+.glass{padding:25px}
+
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,.25);
+  color:#fff;
+}
+input::placeholder{color:rgba(255,255,255,.7)}
+
+button{
+  width:100%;
+  margin-top:15px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+  color:#fff;
+  background:linear-gradient(90deg,#1a237e,#3949ab);
+}
+button:disabled{opacity:.5}
+
+.loading{text-align:center;display:none;margin:20px 0}
+.loader{
+  width:45px;height:45px;
+  border:4px solid rgba(255,255,255,.3);
+  border-top:4px solid #fff;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.results{display:none;margin-top:25px}
+.card{padding:18px;margin-bottom:15px}
+
+.key{font-size:.75rem;opacity:.7}
+.val{font-size:.9rem;margin-bottom:10px;word-break:break-word}
+
+.msg{display:none;padding:15px;margin-top:15px}
+.msg.error{border-left:5px solid #ff5252}
+
+.footer{text-align:center;margin-top:40px;font-size:.85rem;opacity:.9}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+  <div class="logo">𝙁𝘼𝙃𝘼𝘿 𝘿𝘼𝙏𝘼𝘽𝘼𝙎𝙀</div>
+  <div class="tagline"><marquee behavior="scroll" direction="left">
+𝘊𝘖𝘋𝘐𝘕𝘎 𝘉𝘠 | 𝘍𝘈𝘏𝘈𝘋 𝘈𝘓𝘐 🫠
+</marquee></div>
+  <div class="dev">ɢɛȶ ǟռʏ ռʊʍɮɛʀ ɖǟȶǟ</div>
+</div>
+
+<div class="glass">
+
+<input id="number" placeholder="923001234567" maxlength="12">
+<button id="btn" disabled>ɢᴇᴛ ꜱɪᴍ ᴅᴀᴛᴀ</button>
+
+<div class="loading" id="loading">
+  <div class="loader"></div>
+  <p>Fetching complete data...</p>
+</div>
+
+<div class="msg error" id="error"></div>
+
+<div class="results" id="results"></div>
+
+</div>
+
+<div class="footer">𝘾𝙊𝙋𝙔𝙍𝙄𝙂𝙃𝙏 ©️| 2025 𝙁𝘼𝙃𝘼𝘿 𝘼𝙍𝘼𝙄𝙉</div>
+
+</div>
+
+<script>
+const input=document.getElementById('number');
+const btn=document.getElementById('btn');
+const loading=document.getElementById('loading');
+const results=document.getElementById('results');
+const error=document.getElementById('error');
+
+input.addEventListener('input',()=>{
+  input.value=input.value.replace(/\D/g,'');
+  btn.disabled=input.value.length!==12;
+});
+
+btn.onclick=async()=>{
+  loading.style.display='block';
+  results.style.display='none';
+  error.style.display='none';
+
+  try{
+    const url=`https://api.allorigins.win/raw?url=https://legendxdata.site/Api/simdata.php?phone=${input.value}`;
+    const res=await fetch(url);
+    const data=await res.json();
+
+    loading.style.display='none';
+    results.innerHTML='';
+    results.style.display='block';
+
+    renderData(data,results);
+
+  }catch(e){
+    loading.style.display='none';
+    error.textContent='API error or no data found';
+    error.style.display='block';
+  }
+};
+
+/* 🔥 RECURSIVE FUNCTION – SHOWS COMPLETE API DATA */
+function renderData(obj,container){
+  if(Array.isArray(obj)){
+    obj.forEach((item,i)=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.innerHTML=`<strong>Record ${i+1}</strong><br><br>`;
+      renderData(item,card);
+      container.appendChild(card);
+    });
+  }
+  else if(typeof obj==='object' && obj!==null){
+    for(const key in obj){
+      if(typeof obj[key]==='object'){
+        const sub=document.createElement('div');
+        sub.innerHTML=`<div class="key">${key}</div>`;
+        renderData(obj[key],sub);
+        container.appendChild(sub);
+      }else{
+        container.innerHTML+=`
+          <div class="key">${key}</div>
+          <div class="val">${obj[key]}</div>
+        `;
+      }
+    }
+  }
+}
+</script>
+
+</body>
+</html>
